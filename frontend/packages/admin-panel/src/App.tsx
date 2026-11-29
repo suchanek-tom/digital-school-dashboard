@@ -1,7 +1,9 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute'
-import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
+import AdminLayout from './components/AdminLayout'
+import ScreensPage from './pages/ScreensPage'
+import ScreenPairingPage from './pages/ScreenPairingPage'
 
 function App() {
   return (
@@ -10,7 +12,12 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
 
         <Route element={<ProtectedRoute />}>
-          <Route path="/" element={<HomePage />} />
+          <Route path="/" element={<Navigate to="/screens" replace />} />
+
+          <Route element={<AdminLayout />}>
+            <Route path="/screens" element={<ScreensPage />} />
+            <Route path="/screens/new" element={<ScreenPairingPage />} />
+          </Route>
         </Route>
 
         <Route path="*" element={<h1>404 Not Found</h1>} />
