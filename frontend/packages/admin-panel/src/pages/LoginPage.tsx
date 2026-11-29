@@ -48,15 +48,14 @@ export default function LoginPage() {
 
     try {
       const accessToken = await login(data.email.trim(), data.password)
-      // Uložení tokenu aktualizuje store, ostatní se děje níže: přihlášený
-      // uživatel je přesměrován na stránku, ze které přišel (nebo na /).
+      
       setSession(accessToken)
     } catch (error) {
       setServerError(getLoginErrorMessage(error))
     }
   }
 
-  // Už přihlášený uživatel (i po úspěšném přihlášení) /login nevidí.
+
   if (token) {
     return <Navigate to={redirectTo} replace />
   }
@@ -109,7 +108,7 @@ export default function LoginPage() {
                     : 'border-[#90CAF9] text-[#0D47A1] placeholder:text-[#2196F3] focus:border-[#2196F3] focus:ring-2 focus:ring-[#90CAF9]'
                 }`}
                 {...register('email', {
-                  required: 'Zapomněli jste zadat e-mail',
+                  required: 'Zapomněli jste zadat e-mail.',
                   pattern: {
                     value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
                     message: 'Zadejte platnou e-mailovou adresu.',
@@ -153,7 +152,7 @@ export default function LoginPage() {
                       : 'border-[#90CAF9] text-[#0D47A1] placeholder:text-[#2196F3] focus:border-[#2196F3] focus:ring-2 focus:ring-[#90CAF9]'
                   }`}
                   {...register('password', {
-                    required: 'Zapomněli jste zadat heslo',
+                    required: 'Zapomněli jste zadat heslo.',
                   })}
                 />
 
