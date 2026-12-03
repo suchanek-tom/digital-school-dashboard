@@ -1,12 +1,15 @@
+
 import { useState } from 'react'
-import { Monitor, LayoutDashboard, Users, LogOut, LoaderCircle } from 'lucide-react'
+import { Monitor, LayoutDashboard, Users } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { logout } from '../api/auth'
 import { useAuthStore } from '../store/authStore'
+import UserDropdown from './UserDropdown'
 
 export default function AdminLayout() {
   const user = useAuthStore((state) => state.user)
   const clearSession = useAuthStore((state) => state.clearSession)
+
   const [isLoggingOut, setIsLoggingOut] = useState(false)
 
   const handleLogout = async () => {
@@ -32,31 +35,11 @@ export default function AdminLayout() {
           Digitální nástěnka - Admin panel
         </h1>
 
-        <div className="flex items-center gap-4">
-          {user && (
-            <span className="hidden text-sm sm:inline">
-              {user.email}
-            </span>
-          )}
-
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={isLoggingOut}
-            className="flex cursor-pointer items-center gap-2 text-lg font-semibold transition-colors hover:text-[#90CAF9] disabled:cursor-not-allowed disabled:opacity-70"
-          >
-            {isLoggingOut ? (
-              <LoaderCircle
-                size={24}
-                className="animate-spin"
-                aria-hidden="true"
-              />
-            ) : (
-              <LogOut size={24} aria-hidden="true" />
-            )}
-            Odhlásit se
-          </button>
-        </div>
+        <UserDropdown
+          email={user?.email}
+          onLogout={handleLogout}
+          isLoggingOut={isLoggingOut}
+        />
       </header>
 
       <div className="flex flex-1 flex-col md:flex-row">
