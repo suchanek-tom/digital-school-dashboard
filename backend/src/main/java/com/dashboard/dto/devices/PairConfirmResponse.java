@@ -9,5 +9,5 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class PairConfirmResponse {
 
-    private String uid;
+    private String deviceUid;
 }

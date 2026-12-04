@@ -39,4 +39,9 @@ public class DevicePairingRequest {
 
     @Column(nullable = false)
     private LocalDateTime expiresAt;
+
+    // set when an admin confirms the code
+    private String deviceUid;
+
+    private String confirmedByUid;
 }

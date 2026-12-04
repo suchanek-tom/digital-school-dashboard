@@ -23,4 +23,7 @@ public class PairedDevice {
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "uid")
     private String uid;
+
+    @Column(unique = true, length = 512)
+    private String token;
 }

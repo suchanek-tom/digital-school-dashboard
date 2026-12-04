@@ -12,7 +12,10 @@ import org.springframework.web.bind.annotation.RestController;
 import com.dashboard.dto.devices.PairConfirmRequest;
 import com.dashboard.dto.devices.PairConfirmResponse;
 import com.dashboard.dto.devices.PairInitResponse;
+import com.dashboard.entity.User;
 import com.dashboard.service.DevicePairingService;
+import com.dashboard.service.PairingLifecycleService;
+import com.dashboard.service.auth.AuthUtilService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +28,8 @@ public class DevicePairingController {
     private static final Logger log = LoggerFactory.getLogger(DevicePairingController.class);
 
     private final DevicePairingService devicePairingService;
+    private final PairingLifecycleService pairingLifecycleService;
+    private final AuthUtilService authUtilService;
 
     @PostMapping("/init")
     public ResponseEntity<PairInitResponse> init() {
@@ -34,6 +39,10 @@ public class DevicePairingController {
 
     @PostMapping("/confirm")
     public ResponseEntity<PairConfirmResponse> confirm(@Valid @RequestBody PairConfirmRequest request) {
-        return ResponseEntity.status(HttpStatus.ACCEPTED).body(devicePairingService.confirmPairing(request));
+        User admin = authUtilService.getAuthenticatedUser();
+        PairConfirmResponse response = devicePairingService.confirmPairing(request, admin.getUid());
+        // runs after the confirm transaction has committed
+        pairingLifecycleService.deliverToken(response.getDeviceUid());
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(response);
     }
 }

@@ -1,4 +1,4 @@
-package com.dashboard.backend.config;
+package com.dashboard.config;
 
 import java.util.Optional;
 

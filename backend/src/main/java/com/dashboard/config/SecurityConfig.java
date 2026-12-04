@@ -1,4 +1,4 @@
-package com.dashboard.backend.config;
+package com.dashboard.config;
 
 import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
 
@@ -28,8 +28,10 @@ public class SecurityConfig {
 
     public static final String[] WHITE_LIST_URL = {
             "/api/v1/auth/authenticate",
-            "/api/v1/auth/register",
             "/api/v1/devices/pair/init",
+            // browsers can't send an Authorization header on a WebSocket handshake;
+            // STOMP-level interceptors authenticate and authorize instead
+            "/ws/**",
     };
     private final JwtAuthenticationFilter jwtAuthFilter;
     private final AuthenticationProvider authenticationProvider;

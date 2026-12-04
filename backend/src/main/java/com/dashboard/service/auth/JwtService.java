@@ -63,6 +63,20 @@ public class JwtService {
         return buildToken(extraClaims, user, jwtExpiration);
     }
 
+    /**
+     * Device tokens never expire; they are revoked by deleting the paired device.
+     * The subject is the device uid, so they can't be mistaken for user tokens.
+     */
+    public String generateDeviceToken(String deviceUid) {
+        return Jwts.builder()
+                .claim("type", "device")
+                .claim("uid", deviceUid)
+                .subject(deviceUid)
+                .issuedAt(new Date(System.currentTimeMillis()))
+                .signWith(signingKey, Jwts.SIG.HS256)
+                .compact();
+    }
+
     public String generateRefreshToken(User user) {
         return buildToken(new HashMap<>(), user, refreshExpiration);
     }

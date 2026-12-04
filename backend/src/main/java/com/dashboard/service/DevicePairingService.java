@@ -16,6 +16,7 @@ import com.dashboard.enums.PairingStatus;
 import com.dashboard.exception.InvalidRequestException;
 import com.dashboard.repository.DevicePairingRequestRepository;
 import com.dashboard.repository.PairedDeviceRepository;
+import com.dashboard.service.auth.JwtService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -28,13 +29,15 @@ public class DevicePairingService {
 
     private final DevicePairingRequestRepository pairingRequestRepository;
     private final PairedDeviceRepository pairedDeviceRepository;
+    private final JwtService jwtService;
     private final SecureRandom random = new SecureRandom();
 
-    // configured in seconds
+    // configured in miliseconds
     @Value("${app.paring-code-expiration}")
-    private long codeExpirationSeconds;
+    private long codeExpirationMiliSec;
 
     public PairInitResponse initPairing() {
+        long expiresInSeconds = codeExpirationMiliSec / 1000;
         String code;
         do {
             code = generateCode();
@@ -43,15 +46,15 @@ public class DevicePairingService {
         DevicePairingRequest request = DevicePairingRequest.builder()
                 .status(PairingStatus.PENDING)
                 .code(code)
-                .expiresAt(LocalDateTime.now().plusSeconds(codeExpirationSeconds))
+                .expiresAt(LocalDateTime.now().plusSeconds(expiresInSeconds))
                 .build();
         pairingRequestRepository.save(request);
 
-        return new PairInitResponse(code, codeExpirationSeconds / 60);
+        return new PairInitResponse(code, expiresInSeconds);
     }
 
     @Transactional
-    public PairConfirmResponse confirmPairing(PairConfirmRequest request) {
+    public PairConfirmResponse confirmPairing(PairConfirmRequest request, String adminUid) {
         String code = request.getCode().toUpperCase();
         int updated = pairingRequestRepository.transitionStatus(code, PairingStatus.PENDING,
                 PairingStatus.DELIVERING, LocalDateTime.now());
@@ -60,6 +63,12 @@ public class DevicePairingService {
         }
 
         PairedDevice device = pairedDeviceRepository.save(new PairedDevice());
+        device.setToken(jwtService.generateDeviceToken(device.getUid()));
+
+        DevicePairingRequest pairing = pairingRequestRepository.findByCode(code).orElseThrow();
+        pairing.setDeviceUid(device.getUid());
+        pairing.setConfirmedByUid(adminUid);
+
         return new PairConfirmResponse(device.getUid());
     }
 

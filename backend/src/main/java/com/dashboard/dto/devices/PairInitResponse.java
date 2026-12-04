@@ -11,5 +11,5 @@ public class PairInitResponse {
 
     private String code;
 
-    private long expiresInMinutes;
+    private long expiresInSeconds;
 }
