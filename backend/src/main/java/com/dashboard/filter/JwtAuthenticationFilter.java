@@ -13,7 +13,7 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import com.dashboard.backend.config.SecurityConfig;
+import com.dashboard.config.SecurityConfig;
 import com.dashboard.dto.auth.JwtValidationResult;
 import com.dashboard.repository.TokenRepository;
 import com.dashboard.service.auth.JwtService;
