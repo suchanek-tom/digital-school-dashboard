@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Výřez (první 3 dny) z https://www.strava.cz/strava5/Jidelnicky/XML?zarizeni=0004, staženo 2026-12-05 -->
+<jidelnicky>
+  <den datum="07-12-2026">
+    <jidlo nazev="pohanková se zeleninou" druh="Polévka " alergeny="01 -Obiloviny obsahující lepek,06 -Sójové boby (sója),07 -Mléko,09 -Celer,10 -Hořčice,11 -Sezamová semena" />
+    <jidlo nazev="boloňské špagety s vepř. masem sypané sýrem, čaj ovocný" druh="Oběd " alergeny="01 -Obiloviny obsahující lepek,03 -Vejce,06 -Sójové boby (sója),07 -Mléko,09 -Celer,10 -Hořčice,11 -Sezamová semena,12 -Oxid siřičitý a siřičitany" />
+  </den>
+  <den datum="08-12-2026">
+    <jidlo nazev="rychlá s vepř. masem a vejci" druh="Polévka " alergeny="03 -Vejce,07 -Mléko,09 -Celer" />
+    <jidlo nazev="rybí filé na česneku, brambory m. m., salát zelný s koprem, čaj černý s citronem" druh="Oběd " alergeny="01 -Obiloviny obsahující lepek,03 -Vejce,04 -Ryby,06 -Sójové boby (sója),07 -Mléko,09 -Celer,10 -Hořčice,11 -Sezamová semena,12 -Oxid siřičitý a siřičitany" />
+  </den>
+  <den datum="09-12-2026">
+    <jidlo nazev="brokolicová" druh="Polévka " alergeny="01 -Obiloviny obsahující lepek,07 -Mléko" />
+    <jidlo nazev="krůtí nudličky na divoko, rýže dušená, čaj ovocný" druh="Oběd " alergeny="01 -Obiloviny obsahující lepek,06 -Sójové boby (sója),07 -Mléko" />
+  </den>
+</jidelnicky>
