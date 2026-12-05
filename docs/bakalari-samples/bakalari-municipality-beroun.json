@@ -1,0 +1,8 @@
+{
+  "_note": "Výřez z https://sluzby.bakalari.cz/api/v1/municipality/Beroun (2026-12-05), 2 z 10 škol",
+  "name": "beroun",
+  "schools": [
+    {"id": "SYHKTAAAAB", "name": "Mateřská škola Montessori Beroun a Základní škola s.r.o.", "schoolUrl": "https://montessori-beroun.bakalari.cz"},
+    {"id": "SYDATAAAAW", "name": "Obchodní akademie a SPgŠ, Beroun, U stadionu 486", "schoolUrl": "https://oaspgsberoun.bakalari.cz:1211"}
+  ]
+}

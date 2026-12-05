@@ -1,0 +1,23 @@
+{
+  "_note": "Výřez z https://truhla.bakalari.cz/Timetable/Public/Next/Class/31 (2026-12-05); jména učitelů anonymizována; DayAbbrev se vrací podle Accept-Language (v testu 'Пн')",
+  "TimetableDataAvailable": false,
+  "Hours": [
+    {"BeginTime": "7:05", "Caption": "0", "EndTime": "7:50"},
+    {"BeginTime": "8:00", "Caption": "1", "EndTime": "8:45"},
+    {"BeginTime": "8:55", "Caption": "2", "EndTime": "9:40"}
+  ],
+  "Days": [
+    {
+      "DayAbbrev": "Po", "Date": "7.12.", "DayOff": false, "DayOffName": "",
+      "Hours": [
+        {"Index": 3, "Begin": "08:00:00", "End": "08:45:00", "Type": "atoms", "Atoms": [
+          {"SubjectAbbrev": "M", "SubjectText": "Matematika", "Room": "203", "GroupsNames": "Aj 1", "Teacher": "T1", "TeacherFullname": "(anonymizováno)", "HasChanged": false, "ChangeType": 1, "ChangeInfo": null, "Begin": "08:00:00", "End": "08:45:00"},
+          {"SubjectAbbrev": "Čj", "SubjectText": "Český jazyk a literatura", "Room": "305", "GroupsNames": "Aj 2", "Teacher": "T2", "TeacherFullname": "(anonymizováno)", "HasChanged": false, "ChangeType": 1, "ChangeInfo": null, "Begin": "08:00:00", "End": "08:45:00"}
+        ]},
+        {"Index": 4, "Begin": "08:55:00", "End": "09:40:00", "Type": "atoms", "Atoms": [
+          {"SubjectAbbrev": "Ze", "SubjectText": "Zeměpis", "Room": "101", "GroupsNames": "", "Teacher": "T1", "TeacherFullname": "(anonymizováno)", "HasChanged": false, "ChangeType": 1, "ChangeInfo": null, "Begin": "08:55:00", "End": "09:40:00"}
+        ]}
+      ]
+    }
+  ]
+}

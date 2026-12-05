@@ -1,0 +1,20 @@
+{
+  "_note": "Výřez z https://truhla.bakalari.cz/Timetable/Public/Permanent/Class/31 (2026-12-05); jména učitelů anonymizována",
+  "Days": [
+    {
+      "DayAbbrev": "Po", "Date": "", "DayOff": false, "DayOffName": "",
+      "Hours": [
+        {"Index": 3, "Begin": "08:00:00", "End": "08:45:00", "Type": "atoms", "Atoms": [
+          {"SubjectAbbrev": "M", "SubjectText": "Matematika", "Room": "203", "GroupsNames": "Aj 1", "Teacher": "T1", "TeacherFullname": "(anonymizováno)", "HasChanged": false, "ChangeType": 0},
+          {"SubjectAbbrev": "Čj", "SubjectText": "Český jazyk a literatura", "Room": "305", "GroupsNames": "Aj 2", "Teacher": "T2", "TeacherFullname": "(anonymizováno)", "HasChanged": false, "ChangeType": 0}
+        ]},
+        {"Index": 4, "Begin": "08:55:00", "End": "09:40:00", "Type": "atoms", "Atoms": [
+          {"SubjectAbbrev": "Ze", "SubjectText": "Zeměpis", "Room": "101", "GroupsNames": "", "Teacher": "T1", "TeacherFullname": "(anonymizováno)", "HasChanged": false, "ChangeType": 0}
+        ]},
+        {"Index": 6, "Begin": "10:50:00", "End": "11:35:00", "Type": "atoms", "Atoms": [
+          {"SubjectAbbrev": "F", "SubjectText": "Fyzika", "Room": "301", "GroupsNames": "", "Teacher": "T1", "TeacherFullname": "(anonymizováno)", "HasChanged": false, "ChangeType": 0}
+        ]}
+      ]
+    }
+  ]
+}
