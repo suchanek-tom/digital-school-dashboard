@@ -1,6 +1,7 @@
 package com.dashboard.filter;
 
 import java.io.IOException;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,6 +16,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.dashboard.config.SecurityConfig;
 import com.dashboard.dto.auth.JwtValidationResult;
+import com.dashboard.repository.PairedDeviceRepository;
 import com.dashboard.repository.TokenRepository;
 import com.dashboard.service.auth.JwtService;
 
@@ -33,6 +35,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
     private final TokenRepository tokenRepository;
+    private final PairedDeviceRepository pairedDeviceRepository;
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
@@ -85,6 +88,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         final String jwt = authHeader.substring(7);
         UserDetails userDetails;
         JwtValidationResult validationResultAccess = jwtService.validateToken(jwt);
+
+        if ("GET".equals(request.getMethod())
+                && "/api/v1/devices/me/configuration".equals(request.getServletPath())) {
+            if (!validationResultAccess.isValid() || validationResultAccess.getUsername() == null
+                    || pairedDeviceRepository.findById(validationResultAccess.getUsername())
+                            .filter(device -> jwt.equals(device.getToken())).isEmpty()) {
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.getWriter().write("Invalid device token");
+                log.warn("[401] Invalid device token");
+                return;
+            }
+            UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                    validationResultAccess.getUsername(), null, List.of());
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+            filterChain.doFilter(request, response);
+            return;
+        }
 
         if (SecurityContextHolder.getContext().getAuthentication() == null) {
             // TODO: this block needs refactor: it should say that user has not been found

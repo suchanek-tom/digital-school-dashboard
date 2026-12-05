@@ -14,7 +14,7 @@ Authorization: Bearer <access_token>
 
 Registers a new user.
 
-**Authentication:** Public
+**Authentication:** Required
 
 **Request body:**
 
@@ -159,10 +159,11 @@ The refresh token is not returned in the JSON response. It is stored in an HTTP-
 
 The following endpoints do not require authentication:
 
-- `POST /api/v1/auth/register`
 - `POST /api/v1/auth/authenticate`
+- `POST /api/v1/devices/pair/init`
 
-All other application endpoints require authentication.
+All other REST application endpoints require authentication. The WebSocket
+handshake is public; STOMP messages are authorized separately.
 
 ## Error response
 
@@ -192,14 +193,14 @@ Called by a display device (TV) to start pairing. Creates a pairing request with
 ```json
 {
   "code": "X7K9P2",
-  "expiresInMinutes": 5
+  "expiresInSeconds": 300
 }
 ```
 
-| Field              | Type    | Description                                                                                              |
-| ------------------ | ------- | -------------------------------------------------------------------------------------------------------- |
-| `code`             | string  | 6-character pairing code                                                                                 |
-| `expiresInMinutes` | integer | Code lifetime in minutes, derived from the `PAIRING_CODE_EXPIRATION` setting (configured in seconds)     |
+| Field              | Type    | Description                                                                                          |
+| ------------------ | ------- | ---------------------------------------------------------------------------------------------------- |
+| `code`             | string  | 6-character pairing code                                                                             |
+| `expiresInSeconds` | integer | Code lifetime in seconds, derived from `app.paring-code-expiration`, which is configured in milliseconds |
 
 ---
 
@@ -229,13 +230,70 @@ The code is case-insensitive and must be exactly 6 characters.
 
 ```json
 {
-  "uid": "b3f1c2a4-8d7e-4c55-9a0b-1e2f3a4b5c6d"
+  "deviceUid": "b3f1c2a4-8d7e-4c55-9a0b-1e2f3a4b5c6d"
 }
 ```
 
-`uid` is the UUID of the newly created paired device.
+`deviceUid` is the UUID of the newly created paired device.
 
 **Possible errors:** `400 Bad Request` if the code is blank or not 6 characters long, or does not exist, has expired or has already been used. `401 Unauthorized` for missing or invalid authentication.
+
+---
+
+## Device configuration
+
+Boards are stored in the `board` table. A board has a generated `uid` and a
+non-null `name`; board creation and management APIs are not part of this
+endpoint. Several devices may reference the same board. Existing devices can
+have no name or board until configured.
+
+To create a board directly in PostgreSQL, run the following against the
+application database after the backend has initialized its schema:
+
+```sql
+INSERT INTO board (uid, name)
+VALUES (gen_random_uuid()::text, 'Test board')
+RETURNING uid, name;
+```
+
+Use the returned `uid` as `boardUid` in the PATCH request. Hibernate generates
+UUIDs when creating boards through JPA; direct SQL must supply the `uid`.
+
+### PATCH `/api/v1/devices/{uid}`
+
+Updates only the supplied fields. Authentication uses a user access token,
+as for pairing confirmation.
+
+**Request body:**
+
+```json
+{ "name": "Chodba 1. patro", "boardUid": "<existing-board-uid>" }
+```
+
+**Response:** `200 OK`
+
+```json
+{ "uid": "<device-uid>", "name": "Chodba 1. patro", "boardUid": "<existing-board-uid>" }
+```
+
+`name`, when supplied, must be non-blank and at most 255 characters; surrounding
+whitespace is removed. `boardUid` must identify an existing board, or may be
+explicitly `null` to remove the assignment. Omitted fields are unchanged and
+an empty update is invalid. The endpoint returns `400` for invalid input and
+`404` for a missing device or board. Changes are transactional.
+
+### GET `/api/v1/devices/{uid}`
+
+Returns the same configuration to an authenticated user. Missing devices return
+`404`. The response never includes the device token.
+
+### GET `/api/v1/devices/me/configuration`
+
+The display uses its own device token as a bearer token to retrieve the same
+configuration. The token must still be stored on the device; deleting the device
+revokes access. A user token or another device's token cannot select a device
+through this endpoint. The display must fetch the configuration again (for
+example by polling) to observe changes; no live push is implemented.
 
 ---
 
@@ -282,7 +340,7 @@ Subscribe to `/user/queue/pairing` before confirming a code. Only the admin that
 { "uid": "b3f1c2a4-8d7e-4c55-9a0b-1e2f3a4b5c6d", "status": "FAILED", "reason": "ACK_TIMEOUT" }
 ```
 
-`uid` is the paired device uid from the confirm response. On `FAILED` the device is removed again. `reason`:
+`uid` is the `deviceUid` from the confirm response. On `FAILED` the device is removed again. `reason`:
 
 | Reason                 | Meaning                                                                                       |
 | ---------------------- | --------------------------------------------------------------------------------------------- |
