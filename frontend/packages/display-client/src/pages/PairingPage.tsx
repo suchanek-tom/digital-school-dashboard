@@ -84,7 +84,7 @@ export default function PairingPage({ deps = defaultPairingDeps }: Props) {
 
             <p role="status" className="pairing__status">
               <span className="pairing__dot" aria-hidden="true" />
-              Čekám na potvrzení v administraci…
+              Čeká se na potvrzení v administraci…
             </p>
           </>
         )}

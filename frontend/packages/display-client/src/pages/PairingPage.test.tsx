@@ -34,7 +34,7 @@ describe('PairingPage', () => {
     )
     expect(screen.getAllByRole('listitem')).toHaveLength(3)
     expect(screen.getByText(/Zadejte kód zobrazený na této obrazovce/)).toBeInTheDocument()
-    expect(screen.getByText(/Čekám na potvrzení v administraci/)).toBeInTheDocument()
+    expect(screen.getByText(/Čeká se na potvrzení v administraci/)).toBeInTheDocument()
   })
 
   it('po úspěšném spárování uloží token a přepne na režim zobrazování obsahu', async () => {
