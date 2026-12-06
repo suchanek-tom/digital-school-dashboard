@@ -34,7 +34,9 @@ public class DevicePairingController {
     @PostMapping("/init")
     public ResponseEntity<PairInitResponse> init() {
         log.debug("Device pairing init requested");
-        return ResponseEntity.ok(devicePairingService.initPairing());
+        PairInitResponse response = devicePairingService.initPairing();
+        log.info("[{}] device pairing initialized", 200);
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/confirm")
@@ -42,7 +44,8 @@ public class DevicePairingController {
         User admin = authUtilService.getAuthenticatedUser();
         PairConfirmResponse response = devicePairingService.confirmPairing(request, admin.getUid());
         // runs after the confirm transaction has committed
-        pairingLifecycleService.deliverToken(response.getDeviceUid());
+        pairingLifecycleService.deliverToken(request.getCode().toUpperCase());
+        log.info("[{}] device pairing confirmed", HttpStatus.ACCEPTED.value());
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(response);
     }
 }

@@ -79,24 +79,21 @@ public class PairingLifecycleService {
      * starts the ACK deadline. Must be called after the confirm transaction has
      * committed.
      */
-    public synchronized void deliverToken(String deviceUid) {
-        Optional<DevicePairingRequest> found = requestRepository.findByDeviceUid(deviceUid);
-        if (found.isEmpty()) {
-            return;
-        }
-        DevicePairingRequest request = found.get();
-        String code = request.getCode();
-
+    public synchronized void deliverToken(String code) {
+        // everything, including the lookup, is inside the try so that no error can leave the
+        // request in DELIVERING without an ACK timer while the display keeps waiting
         try {
-            if (request.getStatus() != PairingStatus.DELIVERING) {
-                // already failed in the meantime
+            DevicePairingRequest request = requestRepository.findByCode(code).orElse(null);
+            if (request == null || request.getStatus() != PairingStatus.DELIVERING) {
+                // already failed in the meantime, and fail() has told the display
                 return;
             }
             if (registry.sessionIdFor(code).isEmpty()) {
                 fail(code, PairingFailureReason.DISPLAY_DISCONNECTED);
                 return;
             }
-            String token = deviceRepository.findById(deviceUid).map(PairedDevice::getToken).orElse(null);
+            String token = deviceRepository.findById(request.getDeviceUid()).map(PairedDevice::getToken)
+                    .orElse(null);
             if (token == null) {
                 fail(code, PairingFailureReason.DELIVERY_ERROR);
                 return;
@@ -106,7 +103,7 @@ public class PairingLifecycleService {
             messagingTemplate.convertAndSend(PAIRING_TOPIC_PREFIX + code, PairingMessage.deviceToken(token));
             log.debug("Device token sent for pairing request {}", request.getUid());
         } catch (RuntimeException e) {
-            log.error("Failed to deliver device token for pairing request {}", request.getUid(), e);
+            log.error("Failed to deliver device token", e);
             fail(code, PairingFailureReason.DELIVERY_ERROR);
         }
     }
