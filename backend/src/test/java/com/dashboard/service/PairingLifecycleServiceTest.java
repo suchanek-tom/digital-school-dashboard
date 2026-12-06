@@ -72,7 +72,6 @@ class PairingLifecycleServiceTest {
 
         DevicePairingRequest request = DevicePairingRequest.builder().code(CODE).status(PairingStatus.DELIVERING)
                 .deviceUid(DEVICE_UID).confirmedByUid(ADMIN_UID).build();
-        when(requests.findByDeviceUid(DEVICE_UID)).thenReturn(Optional.of(request));
         when(requests.findByCode(CODE)).thenReturn(Optional.of(request));
         when(devices.findById(DEVICE_UID))
                 .thenReturn(Optional.of(PairedDevice.builder().uid(DEVICE_UID).token("jwt").build()));
@@ -83,7 +82,7 @@ class PairingLifecycleServiceTest {
     void deliverTokenSendsTheTokenAndStartsTheAckTimer() {
         registry.bind(CODE, SESSION);
 
-        service.deliverToken(DEVICE_UID);
+        service.deliverToken(CODE);
 
         ArgumentCaptor<PairingMessage> sent = ArgumentCaptor.forClass(PairingMessage.class);
         verify(messaging).convertAndSend(eq(TOPIC), sent.capture());
@@ -96,7 +95,7 @@ class PairingLifecycleServiceTest {
     void deliverTokenFailsWhenTheDisplayIsNotConnected() {
         failTransitionWins();
 
-        service.deliverToken(DEVICE_UID);
+        service.deliverToken(CODE);
 
         verify(devices).deleteById(DEVICE_UID);
         verify(messaging, never()).convertAndSend(eq(TOPIC), any(PairingMessage.class));
@@ -104,9 +103,26 @@ class PairingLifecycleServiceTest {
     }
 
     @Test
+    void deliverTokenFailsThePairingWhenTheLookupThrows() {
+        registry.bind(CODE, SESSION);
+        when(requests.findByCode(CODE)).thenThrow(new IllegalStateException("db down"))
+                .thenReturn(Optional.of(DevicePairingRequest.builder().code(CODE)
+                        .status(PairingStatus.DELIVERING).deviceUid(DEVICE_UID).confirmedByUid(ADMIN_UID).build()));
+        failTransitionWins();
+
+        service.deliverToken(CODE);
+
+        ArgumentCaptor<PairingMessage> sent = ArgumentCaptor.forClass(PairingMessage.class);
+        verify(messaging).convertAndSend(eq(TOPIC), sent.capture());
+        assertEquals(PairingMessage.Type.ABORT, sent.getValue().getType());
+        assertEquals(PairingFailureReason.DELIVERY_ERROR, sent.getValue().getReason());
+        assertAdminNotified(PairingStatus.FAILED, PairingFailureReason.DELIVERY_ERROR);
+    }
+
+    @Test
     void ackFromTheDisplayPairsTheDevice() {
         registry.bind(CODE, SESSION);
-        service.deliverToken(DEVICE_UID);
+        service.deliverToken(CODE);
         when(requests.transitionFrom(CODE, List.of(PairingStatus.DELIVERING), PairingStatus.PAIRED)).thenReturn(1);
 
         service.acknowledge(CODE, SESSION);
@@ -121,7 +137,7 @@ class PairingLifecycleServiceTest {
     void ackIsIgnoredBeforeTheTokenWasSentOrFromAnotherSession() {
         registry.bind(CODE, SESSION);
         service.acknowledge(CODE, SESSION);
-        service.deliverToken(DEVICE_UID);
+        service.deliverToken(CODE);
         service.acknowledge(CODE, "other-session");
 
         verify(requests, never()).transitionFrom(any(), any(), eq(PairingStatus.PAIRED));
@@ -130,7 +146,7 @@ class PairingLifecycleServiceTest {
     @Test
     void missingAckFailsThePairingAndAbortsTheDisplay() {
         registry.bind(CODE, SESSION);
-        service.deliverToken(DEVICE_UID);
+        service.deliverToken(CODE);
         ArgumentCaptor<Runnable> timeout = ArgumentCaptor.forClass(Runnable.class);
         verify(scheduler).schedule(timeout.capture(), any(Instant.class));
         failTransitionWins();
@@ -149,7 +165,7 @@ class PairingLifecycleServiceTest {
     @Test
     void displayDisconnectingFailsTheActivePairing() {
         registry.bind(CODE, SESSION);
-        service.deliverToken(DEVICE_UID);
+        service.deliverToken(CODE);
         failTransitionWins();
 
         service.onSessionDisconnect(disconnectEvent(SESSION));

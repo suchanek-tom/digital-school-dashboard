@@ -18,8 +18,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class DeviceConfigurationService {
 
-    private final PairedDeviceRepository devices;
-    private final BoardRepository boards;
+    private final PairedDeviceRepository pairedDeviceRepository;
+    private final BoardRepository boardRepository;
 
     @Transactional(readOnly = true)
     public DeviceConfigurationResponse get(String uid) {
@@ -28,43 +28,37 @@ public class DeviceConfigurationService {
 
     @Transactional
     public DeviceConfigurationResponse update(String uid, UpdateDeviceRequest request) {
-        if (!request.isNamePresent() && !request.isBoardUidPresent()) {
+        PairedDevice device = findDevice(uid);
+
+        Boolean isNamePresent = (!request.getName().isBlank() || request.getName() != null);
+        Boolean isBoardUidPresent = (!request.getBoardUid().isBlank() || request.getBoardUid() != null);
+
+        if (!isNamePresent && !isBoardUidPresent) {
             throw new InvalidRequestException("At least one field must be provided");
         }
 
-        PairedDevice device = findDevice(uid);
-        if (request.isNamePresent()) {
-            String name = request.getName();
-            if (name == null || name.isBlank() || name.length() > 255) {
-                throw new InvalidRequestException("Name must not be blank and must be at most 255 characters");
-            }
-        }
-
-        Board board = device.getBoard();
-        if (request.isBoardUidPresent()) {
-            String boardUid = request.getBoardUid();
-            if (boardUid != null) {
-                if (boardUid.isBlank()) {
-                    throw new InvalidRequestException("Board uid must not be blank");
-                }
-                board = boards.findById(boardUid)
-                        .orElseThrow(() -> new ResourceNotFoundException("Board not found"));
+        if (isNamePresent) {
+            if (request.getName().length() > 255) {
+                device.setName(request.getName().strip());
             } else {
-                board = null;
+                throw new InvalidRequestException("Name must not be more than 255 characters");
             }
         }
 
-        if (request.isNamePresent()) {
-            device.setName(request.getName().strip());
+        if (isBoardUidPresent) {
+            Board boardFromRequest = boardRepository.findById(request.getBoardUid())
+                    .orElseThrow(() -> new ResourceNotFoundException(uid));
+            device.setBoard(boardFromRequest);
         }
-        if (request.isBoardUidPresent()) {
-            device.setBoard(board);
-        }
+
+        pairedDeviceRepository.save(device);
+
         return toResponse(device);
     }
 
     private PairedDevice findDevice(String uid) {
-        return devices.findById(uid).orElseThrow(() -> new ResourceNotFoundException("Device not found"));
+        return pairedDeviceRepository.findById(uid)
+                .orElseThrow(() -> new ResourceNotFoundException("Device not found"));
     }
 
     private DeviceConfigurationResponse toResponse(PairedDevice device) {

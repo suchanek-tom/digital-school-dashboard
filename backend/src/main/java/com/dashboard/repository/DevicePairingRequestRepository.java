@@ -22,8 +22,6 @@ public interface DevicePairingRequestRepository extends JpaRepository<DevicePair
 
     Optional<DevicePairingRequest> findByCode(String code);
 
-    Optional<DevicePairingRequest> findByDeviceUid(String deviceUid);
-
     boolean existsByCodeAndStatusAndExpiresAtAfter(String code, PairingStatus status, LocalDateTime now);
 
     List<DevicePairingRequest> findByStatus(PairingStatus status);

@@ -261,8 +261,8 @@ UUIDs when creating boards through JPA; direct SQL must supply the `uid`.
 
 ### PATCH `/api/v1/devices/{uid}`
 
-Updates only the supplied fields. Authentication uses a user access token,
-as for pairing confirmation.
+Attempts to update a device's name and board. Authentication uses a user
+access token, as for pairing confirmation.
 
 **Request body:**
 
@@ -270,30 +270,42 @@ as for pairing confirmation.
 { "name": "Chodba 1. patro", "boardUid": "<existing-board-uid>" }
 ```
 
+**Response on success:** `200 OK`
+
+```json
+{ "uid": "<device-uid>", "name": "Chodba 1. patro", "boardUid": "<existing-board-uid>" }
+```
+
+The response contains the device UID, name and board UID, but not the device
+token. The update is transactional.
+
+**Current limitations:** The implementation calls `isBlank()` before checking
+for null, so omitted or null fields can cause a `500` response. It also
+incorrectly rejects names of 255 characters or fewer with `400`, including
+the example above. Longer names are stripped of surrounding whitespace before
+saving, but a value that remains longer than the database column permits may
+fail when the transaction commits. `boardUid` is looked up as an existing
+board; setting it to null does not remove an assignment. A missing device or
+board returns `404`.
+
+### GET `/api/v1/devices/me/configuration`
+
+The display uses its own device token as a bearer token to retrieve the same
+configuration. Send it as `Authorization: Bearer <device_token>`. The token
+must match the token stored for the device; deleting the device revokes access.
+An invalid or missing device token returns `401`. A user token or another
+device's token cannot select a device through this endpoint.
+There is no `GET /api/v1/devices/{uid}` endpoint.
+
 **Response:** `200 OK`
 
 ```json
 { "uid": "<device-uid>", "name": "Chodba 1. patro", "boardUid": "<existing-board-uid>" }
 ```
 
-`name`, when supplied, must be non-blank and at most 255 characters; surrounding
-whitespace is removed. `boardUid` must identify an existing board, or may be
-explicitly `null` to remove the assignment. Omitted fields are unchanged and
-an empty update is invalid. The endpoint returns `400` for invalid input and
-`404` for a missing device or board. Changes are transactional.
-
-### GET `/api/v1/devices/{uid}`
-
-Returns the same configuration to an authenticated user. Missing devices return
-`404`. The response never includes the device token.
-
-### GET `/api/v1/devices/me/configuration`
-
-The display uses its own device token as a bearer token to retrieve the same
-configuration. The token must still be stored on the device; deleting the device
-revokes access. A user token or another device's token cannot select a device
-through this endpoint. The display must fetch the configuration again (for
-example by polling) to observe changes; no live push is implemented.
+The name and board UID may be null. The response never includes the device
+token. The display must fetch the configuration again (for example by polling)
+to observe changes; no live push is implemented.
 
 ---
 
