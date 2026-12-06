@@ -24,7 +24,7 @@ export default function ScreenCard({
         title="Nastavení obrazovky"
         className="absolute right-4 top-4 rounded-lg p-2 text-[#0D47A1] transition-colors hover:bg-[#E3F2FD]"
       >
-        <Settings size={22} />
+        <Settings size={40} />
       </button>
 
       <div className="mb-5 mt-4 flex h-28 w-28 items-center justify-center rounded-full bg-[#E3F2FD]">
