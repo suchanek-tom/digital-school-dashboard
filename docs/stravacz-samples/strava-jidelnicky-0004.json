@@ -1,0 +1,23 @@
+[
+  {
+    "table0": [
+      {
+        "id": 0, "datum": "07.12.2026", "druh_popis": "Polévka ", "druh_chod": "Oběd",
+        "nazev": "pohanková se zeleninou", "delsiPopis": "pohanková se zeleninou",
+        "cisloJidelnicku": "1", "polevka": "A", "chod": "C", "druh": "PO",
+        "alergeny_text": "01 -Obiloviny obsahující lepek|06 -Sójové boby (sója)|07 -Mléko|09 -Celer|10 -Hořčice|11 -Sezamová semena|",
+        "alergeny": [["01", "Obiloviny obsahující lepek"], ["06", "Sójové boby (sója)"], ["07", "Mléko"], ["09", "Celer"], ["10", "Hořčice"], ["11", "Sezamová semena"]],
+        "multipleNazev": "meal0", "version": 5, "obrazky": []
+      },
+      {
+        "id": 1, "datum": "07.12.2026", "druh_popis": "Oběd ", "druh_chod": "Oběd",
+        "nazev": "boloňské špagety s vepř. masem sypané sýrem, čaj ovocný",
+        "delsiPopis": "boloňské špagety s vepř. masem sypané sýrem, čaj ovocný",
+        "cisloJidelnicku": "1", "polevka": "N", "chod": "C", "druh": "OB",
+        "alergeny_text": "01 -Obiloviny obsahující lepek|03 -Vejce|06 -Sójové boby (sója)|07 -Mléko|09 -Celer|10 -Hořčice|11 -Sezamová semena|12 -Oxid siřičitý a siřičitany|",
+        "alergeny": [["01", "Obiloviny obsahující lepek"], ["03", "Vejce"], ["06", "Sójové boby (sója)"], ["07", "Mléko"], ["09", "Celer"], ["10", "Hořčice"], ["11", "Sezamová semena"], ["12", "Oxid siřičitý a siřičitany"]],
+        "multipleNazev": "meal1", "version": 5, "obrazky": []
+      }
+    ]
+  }
+]
