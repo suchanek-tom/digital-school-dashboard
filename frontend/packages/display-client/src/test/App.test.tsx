@@ -1,11 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { AppRoutes } from './App'
+import { AppRoutes } from '../App'
 
 // PairingPage v tomto testu nesmí sahat na síť.
 vi.mock('./api/pairingApi', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./api/pairingApi')>()),
+  ...(await importOriginal<typeof import('../api/pairingApi')>()),
   initPairing: vi.fn(() => new Promise(() => {})),
 }))
 vi.mock('./pairing/pairingChannel', () => ({

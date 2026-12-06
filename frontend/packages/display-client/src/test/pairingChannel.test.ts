@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WebSocketServer, type WebSocket } from 'ws'
-import { openStompPairingChannel, type PairingChannelEvents } from './pairingChannel'
+import { openStompPairingChannel, type PairingChannelEvents } from '../pairing/pairingChannel'
 
 /** Minimální STOMP server: stačí na ověření rámců, které display posílá a přijímá. */
 type Frame = { command: string; headers: Record<string, string>; body: string }

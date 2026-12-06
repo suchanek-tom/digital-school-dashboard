@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { initPairing, PairingApiError } from './pairingApi'
+import { initPairing, PairingApiError } from '../api/pairingApi'
 
 function mockFetch(impl: () => Promise<Response>) {
   const fetchMock = vi.fn(impl)

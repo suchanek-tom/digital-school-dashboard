@@ -34,24 +34,15 @@ export const defaultPairingDeps: PairingDeps = {
   now: () => Date.now(),
 }
 
-/** Po vypršení kódu chvíli ukážeme důvod a pak automaticky načteme nový. */
 export const EXPIRED_RESTART_DELAY_MS = 2_000
-/**
- * Záloha, kdyby ABORT nedorazil: backend maže prošlé kódy po ~5 s, proto
- * po lokálním vypršení počkáme ještě tuto rezervu.
- */
+
 export const EXPIRY_GRACE_MS = 8_000
 export const RETRY_BASE_DELAY_MS = 3_000
 export const RETRY_MAX_DELAY_MS = 30_000
 
-/**
- * Řídí celý životní cyklus párování displeje (bez závislosti na Reactu):
- * init → čekání na potvrzení → uložení tokenu + ACK, včetně obnovy kódu
- * a opakování po chybě.
- */
 export class PairingController {
   private state: PairingState = { status: 'loading' }
-  private attempt = 0 // zneplatňuje zpožděné události starších pokusů
+  private attempt = 0 
   private failures = 0
   private channel: PairingChannel | null = null
   private abortController: AbortController | null = null
@@ -72,12 +63,10 @@ export class PairingController {
     return this.state
   }
 
-  /** Spustí první pokus o získání kódu. */
   start(): void {
     void this.begin()
   }
 
-  /** Ruční „Zkusit znovu“ / „Získat nový kód“ – nečeká na automatický restart. */
   retry(): void {
     void this.begin()
   }
@@ -151,8 +140,6 @@ export class PairingController {
     const channel = this.channel
 
     try {
-      // Token se musí uložit dřív než odešleme ACK, jinak by admin viděl
-      // spárováno, ale display by token neměl.
       this.deps.saveToken(token)
     } catch {
       this.attempt++

@@ -29,7 +29,6 @@ const INSTRUCTIONS = [
 ]
 
 type Props = {
-  /** Jen pro testy – ve výchozím stavu se používá skutečný backend. */
   deps?: PairingDeps
 }
 

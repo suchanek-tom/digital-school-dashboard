@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PairingApiError, type PairInitResponse } from '../api/pairingApi'
-import { createFakeDeps, NOW } from '../test/fakes'
+import { createFakeDeps, NOW } from './fakes'
 import {
   EXPIRED_RESTART_DELAY_MS,
   EXPIRY_GRACE_MS,
@@ -8,7 +8,7 @@ import {
   RETRY_BASE_DELAY_MS,
   RETRY_MAX_DELAY_MS,
   type PairingState,
-} from './PairingController'
+} from '../pairing/PairingController'
 
 function setup(overrides: Parameters<typeof createFakeDeps>[0] = {}) {
   const fake = createFakeDeps(overrides)

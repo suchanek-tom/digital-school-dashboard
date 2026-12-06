@@ -5,18 +5,13 @@ import { resolveWsUrl } from '../config'
 export type AbortReason = 'EXPIRED' | 'ACK_TIMEOUT'
 
 export type PairingChannelEvents = {
-  /** Admin potvrdil kód, server doručil token zařízení. */
   onToken: (deviceToken: string) => void
-  /** Server ukončil čekání na kód; je nutné začít znovu přes `init`. */
   onAbort: (reason: AbortReason) => void
-  /** Spojení se ztratilo / server odmítl odběr dřív než přišel token či ABORT. */
   onLost: () => void
 }
 
 export type PairingChannel = {
-  /** Potvrdí příjem tokenu (až po jeho uložení) a spojení zavře. */
   ack: () => void
-  /** Zavře spojení bez dalších událostí. */
   close: () => void
 }
 
@@ -40,7 +35,6 @@ export const openStompPairingChannel: OpenPairingChannel = (code, events) => {
 
   const client = new Client({
     brokerURL: resolveWsUrl(),
-    // Ztracené spojení zneplatní párovací požadavek, automatický reconnect by nic nezachránil.
     reconnectDelay: 0,
     heartbeatIncoming: HEARTBEAT_MS,
     heartbeatOutgoing: HEARTBEAT_MS,

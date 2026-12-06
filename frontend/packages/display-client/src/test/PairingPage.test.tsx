@@ -3,10 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { PairingApiError } from '../api/pairingApi'
-import { createFakeDeps } from '../test/fakes'
+import { createFakeDeps } from './fakes'
 import { EXPIRED_RESTART_DELAY_MS, RETRY_BASE_DELAY_MS } from '../pairing/PairingController'
-import DisplayPage from './DisplayPage'
-import PairingPage from './PairingPage'
+import DisplayPage from '../pages/DisplayPage'
+import PairingPage from '../pages/PairingPage'
 
 function renderPairing(overrides: Parameters<typeof createFakeDeps>[0] = {}) {
   const fake = createFakeDeps(overrides)

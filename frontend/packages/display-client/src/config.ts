@@ -19,5 +19,4 @@ export function resolveWsUrl(raw: string | undefined = import.meta.env.VITE_WS_U
   return base.endsWith('/websocket') ? base : `${base}/websocket`
 }
 
-/** Jak dlouho čekáme na odpověď `POST /pair/init`, než to bereme jako výpadek sítě. */
 export const REQUEST_TIMEOUT_MS = 10_000

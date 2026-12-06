@@ -4,7 +4,6 @@ import PairingPage from './pages/PairingPage'
 import RootRedirect from './pages/RootRedirect'
 import { loadDeviceToken } from './pairing/tokenStorage'
 
-/** Už spárovaná obrazovka se na párování nevrací. */
 function PairingRoute() {
   return loadDeviceToken() ? <Navigate to="/display" replace /> : <PairingPage />
 }
