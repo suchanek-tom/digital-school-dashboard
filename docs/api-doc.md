@@ -363,4 +363,9 @@ Subscribe to `/user/queue/pairing` before confirming a code. Only the admin that
 
 Codes that nobody confirmed expire without an admin notification; the display receives the `ABORT` above (within about 5 seconds of the expiry), and a late confirm returns `400 Bad Request`.
 
+### Sequence diagrams
+
+- [Pairing scenarios](./pairing-flow-scenarios.md): success path and every failure scenario.
+- [Detailed pairing flow](./pairing-flow-detailed.md): component-level calls, failure handling, WebSocket security layer and status state machine.
+
 ---
