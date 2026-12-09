@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.dashboard.entity.User;
 import com.dashboard.repository.UserRepository;
+import com.dashboard.service.DatabaseSeedService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -34,11 +35,14 @@ public class Config {
     @Value("${app.docker-profile:}")
     private String activeDockerProfile;
     private final UserRepository userRepository;
+    private final DatabaseSeedService databaseSeedService;
 
     @Bean
     CommandLineRunner commandLineRunner() {
         return args -> {
             initializeTestUsers();
+            databaseSeedService.seedBoards();
+            databaseSeedService.seedPairedDevices();
         };
     }
 
