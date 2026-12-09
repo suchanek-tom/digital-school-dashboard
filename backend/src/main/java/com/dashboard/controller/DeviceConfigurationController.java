@@ -1,6 +1,7 @@
 package com.dashboard.controller;
 
 import java.security.Principal;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +26,13 @@ public class DeviceConfigurationController {
     private static final Logger log = LoggerFactory.getLogger(DeviceConfigurationController.class);
 
     private final DeviceConfigurationService deviceConfigurationService;
+
+    @GetMapping
+    public List<DeviceConfigurationResponse> getAllPairedDevices() {
+        List<DeviceConfigurationResponse> response = deviceConfigurationService.getAllPairedDevices();
+        log.info("[{}] device configurations returned", 200);
+        return response;
+    }
 
     @PatchMapping("/{uid}")
     public DeviceConfigurationResponse update(@PathVariable String uid, @RequestBody UpdateDeviceRequest request) {

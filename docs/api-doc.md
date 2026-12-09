@@ -244,7 +244,10 @@ The code is case-insensitive and must be exactly 6 characters.
 
 Boards are stored in the `board` table. A board has a generated `uid` and a
 non-null `name`; board creation and management APIs are not part of this
-endpoint. Several devices may reference the same board. Existing devices can
+endpoint. On startup the backend seeds boards and paired devices (names
+prefixed with `SEEDED-`) into each table that is empty. The counts are set with
+`app.seed.boards-count` and `app.seed.paired-devices-count` (default 5 each;
+0 disables seeding). Several devices may reference the same board. Existing devices can
 have no name or board until configured.
 
 To create a board directly in PostgreSQL, run the following against the
@@ -258,6 +261,21 @@ RETURNING uid, name;
 
 Use the returned `uid` as `boardUid` in the PATCH request. Hibernate generates
 UUIDs when creating boards through JPA; direct SQL must supply the `uid`.
+
+### GET `/api/v1/devices`
+
+Lists all paired devices stored in the database. Authentication uses a user
+access token.
+
+**Response:** `200 OK`
+
+```json
+[
+  { "uid": "<device-uid>", "name": "SEEDED-device-1", "boardUid": "<board-uid>" }
+]
+```
+
+The name and board UID may be null. The response never includes device tokens.
 
 ### PATCH `/api/v1/devices/{uid}`
 
@@ -295,7 +313,7 @@ configuration. Send it as `Authorization: Bearer <device_token>`. The token
 must match the token stored for the device; deleting the device revokes access.
 An invalid or missing device token returns `401`. A user token or another
 device's token cannot select a device through this endpoint.
-There is no `GET /api/v1/devices/{uid}` endpoint.
+There is no `GET /api/v1/devices/{uid}` endpoint (use `GET /api/v1/devices` to list devices).
 
 **Response:** `200 OK`
 
@@ -306,6 +324,23 @@ There is no `GET /api/v1/devices/{uid}` endpoint.
 The name and board UID may be null. The response never includes the device
 token. The display must fetch the configuration again (for example by polling)
 to observe changes; no live push is implemented.
+
+---
+
+## Boards
+
+### GET `/api/v1/board`
+
+Lists all boards stored in the database. Authentication uses a user access
+token.
+
+**Response:** `200 OK`
+
+```json
+[
+  { "uid": "<board-uid>", "name": "SEEDED-board-1" }
+]
+```
 
 ---
 
