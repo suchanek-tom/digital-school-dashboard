@@ -35,6 +35,11 @@ public class DeviceConfigurationService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public DeviceConfigurationResponse getDeviceByUid(String uid) {
+        return DeviceConfigurationResponse.from(findDevice(uid));
+    }
+
     @Transactional
     public DeviceConfigurationResponse update(String uid, UpdateDeviceRequest request) {
         PairedDevice device = findDevice(uid);

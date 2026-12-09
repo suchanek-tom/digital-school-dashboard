@@ -34,6 +34,13 @@ public class DeviceConfigurationController {
         return response;
     }
 
+    @GetMapping("/{uid}")
+    public DeviceConfigurationResponse getDeviceByUid(@PathVariable String uid) {
+        DeviceConfigurationResponse response = deviceConfigurationService.getDeviceByUid(uid);
+        log.info("[{}] device configuration returned", 200);
+        return response;
+    }
+
     @PatchMapping("/{uid}")
     public DeviceConfigurationResponse update(@PathVariable String uid, @RequestBody UpdateDeviceRequest request) {
         DeviceConfigurationResponse response = deviceConfigurationService.update(uid, request);
