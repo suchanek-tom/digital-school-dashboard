@@ -1,13 +1,41 @@
-import { Monitor } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Monitor, LoaderCircle, CircleAlert } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { getDevices } from '../api/devices'
+import type { Device } from '../api/devices'
 
 export default function ScreensPage() {
-  
-  const screens: { id: number; name: string }[] = [
-   //  { id: 1, name: 'Obrazovka 1' },
-   //  { id: 2, name: 'Obrazovka 2' },
-   //  { id: 3, name: 'Obrazovka 3' },
-  ]
+  const [screens, setScreens] = useState<Device[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+
+    const loadScreens = async () => {
+      try {
+        const devices = await getDevices()
+
+        if (!cancelled) {
+          setScreens(devices)
+        }
+      } catch {
+        if (!cancelled) {
+          setError('Nepodařilo se načíst seznam obrazovek.')
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    void loadScreens()
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   return (
     <div>
@@ -24,7 +52,23 @@ export default function ScreensPage() {
         </Link>
       </div>
 
-      {screens.length === 0 ? (
+      {isLoading ? (
+        <div
+          role="status"
+          className="flex flex-col items-center justify-center gap-4 px-6 py-32 text-[#0D47A1]"
+        >
+          <LoaderCircle size={48} className="animate-spin" />
+          <p>Načítání obrazovek...</p>
+        </div>
+      ) : error ? (
+        <div
+          role="alert"
+          className="m-6 flex items-center gap-3 rounded-lg bg-red-50 p-4 text-red-700"
+        >
+          <CircleAlert size={22} />
+          {error}
+        </div>
+      ) : screens.length === 0 ? (
         <div className="flex flex-col items-center justify-center px-6 py-32 text-center text-[#0D47A1]">
           <Monitor size={110} strokeWidth={1.5} />
 
@@ -40,7 +84,7 @@ export default function ScreensPage() {
         <div className="grid grid-cols-1 gap-6 p-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {screens.map((screen) => (
             <div
-              key={screen.id}
+              key={screen.uid}
               className="flex flex-col items-center gap-4 rounded-xl border border-[#90CAF9] bg-white p-6 shadow-sm"
             >
               <Monitor
@@ -49,8 +93,8 @@ export default function ScreensPage() {
                 className="text-[#0D47A1]"
               />
 
-              <h3 className="text-lg font-semibold text-[#0D47A1]">
-                {screen.name}
+              <h3 className="w-full wrap-break-word text-center text-lg font-semibold text-[#0D47A1]">
+                {screen.name || 'Nepojmenovaná obrazovka'}
               </h3>
             </div>
           ))}

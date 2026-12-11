@@ -77,7 +77,6 @@ export const openStompPairingChannel: OpenPairingChannel = (code, events) => {
       if (closed) return
       closed = true // server po ACK spojení sám zavře, další události už nechceme
       client.publish({ destination: `/app/pairing/${code}/ack`, body: '' })
-      void client.deactivate()
     },
     close: () => {
       if (closed) return
