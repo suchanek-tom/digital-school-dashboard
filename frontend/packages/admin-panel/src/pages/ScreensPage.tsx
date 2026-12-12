@@ -1,41 +1,24 @@
-import { useEffect, useState } from 'react'
-import { Monitor, LoaderCircle, CircleAlert } from 'lucide-react'
+import { CheckCircle, Monitor, X, LoaderCircle, CircleAlert } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { getDevices } from '../api/devices'
-import type { Device } from '../api/devices'
+import ScreenCard from '../components/ScreenCard'
+import ScreenSettingsDialog from '../components/ScreenSettingsDialog'
+import { useScreenSettings } from '../hooks/useScreenSettings'
 
 export default function ScreensPage() {
-  const [screens, setScreens] = useState<Device[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    let cancelled = false
-
-    const loadScreens = async () => {
-      try {
-        const devices = await getDevices()
-
-        if (!cancelled) {
-          setScreens(devices)
-        }
-      } catch {
-        if (!cancelled) {
-          setError('Nepodařilo se načíst seznam obrazovek.')
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoading(false)
-        }
-      }
-    }
-
-    void loadScreens()
-
-    return () => {
-      cancelled = true
-    }
-  }, [])
+  const {
+    screens,
+    dashboards,
+    selectedScreen,
+    isLoading,
+    isSaving,
+    loadError,
+    error,
+    success,
+    handleEdit,
+    handleClose,
+    handleSave,
+    clearSuccess,
+  } = useScreenSettings()
 
   return (
     <div>
@@ -52,6 +35,26 @@ export default function ScreensPage() {
         </Link>
       </div>
 
+      {success && (
+        <div
+          role="status"
+          className="mx-6 mt-6 flex items-center gap-3 rounded-lg border border-green-200 bg-green-50 p-4 text-green-700"
+        >
+          <CheckCircle size={22} className="shrink-0" />
+
+          <p className="flex-1">{success}</p>
+
+          <button
+            type="button"
+            onClick={clearSuccess}
+            aria-label="Zavřít oznámení"
+            className="rounded-md p-1 hover:bg-green-100"
+          >
+            <X size={20} />
+          </button>
+        </div>
+      )}
+
       {isLoading ? (
         <div
           role="status"
@@ -60,13 +63,13 @@ export default function ScreensPage() {
           <LoaderCircle size={48} className="animate-spin" />
           <p>Načítání obrazovek...</p>
         </div>
-      ) : error ? (
+      ) : loadError ? (
         <div
           role="alert"
           className="m-6 flex items-center gap-3 rounded-lg bg-red-50 p-4 text-red-700"
         >
           <CircleAlert size={22} />
-          {error}
+          {loadError}
         </div>
       ) : screens.length === 0 ? (
         <div className="flex flex-col items-center justify-center px-6 py-32 text-center text-[#0D47A1]">
@@ -83,22 +86,30 @@ export default function ScreensPage() {
       ) : (
         <div className="grid grid-cols-1 gap-6 p-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {screens.map((screen) => (
-            <div
+            <ScreenCard
               key={screen.uid}
-              className="flex flex-col items-center gap-4 rounded-xl border border-[#90CAF9] bg-white p-6 shadow-sm"
-            >
-              <Monitor
-                size={100}
-                strokeWidth={1.5}
-                className="text-[#0D47A1]"
-              />
-
-              <h3 className="w-full wrap-break-word text-center text-lg font-semibold text-[#0D47A1]">
-                {screen.name || 'Nepojmenovaná obrazovka'}
-              </h3>
-            </div>
+              screen={screen}
+              dashboardName={
+                dashboards.find(
+                  (dashboard) => dashboard.uid === screen.boardUid,
+                )?.name ?? null
+              }
+              onEdit={handleEdit}
+            />
           ))}
         </div>
+      )}
+
+      {selectedScreen && (
+        <ScreenSettingsDialog
+          key={selectedScreen.uid}
+          screen={selectedScreen}
+          dashboards={dashboards}
+          isSaving={isSaving}
+          error={error}
+          onSave={handleSave}
+          onClose={handleClose}
+        />
       )}
     </div>
   )
