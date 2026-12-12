@@ -44,15 +44,17 @@ public class DeviceConfigurationService {
     public DeviceConfigurationResponse update(String uid, UpdateDeviceRequest request) {
         PairedDevice device = findDevice(uid);
 
-        Boolean isNamePresent = (!request.getName().isBlank() || request.getName() != null);
-        Boolean isBoardUidPresent = (!request.getBoardUid().isBlank() || request.getBoardUid() != null);
+        boolean isNamePresent = request.getName() != null
+                && !request.getName().isBlank();
+
+        boolean isBoardUidPresent = request.isBoardUidPresent();
 
         if (!isNamePresent && !isBoardUidPresent) {
             throw new InvalidRequestException("At least one field must be provided");
         }
 
         if (isNamePresent) {
-            if (request.getName().length() > 255) {
+            if (request.getName().length() <= 255) {
                 device.setName(request.getName().strip());
             } else {
                 throw new InvalidRequestException("Name must not be more than 255 characters");
@@ -60,9 +62,14 @@ public class DeviceConfigurationService {
         }
 
         if (isBoardUidPresent) {
-            Board boardFromRequest = boardRepository.findById(request.getBoardUid())
-                    .orElseThrow(() -> new ResourceNotFoundException(uid));
-            device.setBoard(boardFromRequest);
+            if (request.getBoardUid() == null) {
+                device.setBoard(null);
+            } else {
+                Board boardFromRequest = boardRepository.findById(request.getBoardUid())
+                        .orElseThrow(() -> new ResourceNotFoundException(request.getBoardUid()));
+
+                device.setBoard(boardFromRequest);
+            }
         }
 
         pairedDeviceRepository.save(device);

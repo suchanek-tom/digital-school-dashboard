@@ -28,3 +28,18 @@ export async function getDevices(): Promise<Device[]> {
 
   return response.data
 }
+
+export async function updateDevice(
+  uid: string,
+  settings: {
+    name: string
+    boardUid: string | null
+  },
+): Promise<Device> {
+  const response = await http.patch<Device>(
+    `/api/v1/devices/${uid}`,
+    settings,
+  )
+
+  return response.data
+}
