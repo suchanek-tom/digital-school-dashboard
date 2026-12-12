@@ -1,24 +1,17 @@
-import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, CircleAlert } from 'lucide-react'
-
-type ScreenPairingFormData = {
-  pairingCode: string
-}
+import { ArrowLeft, CircleAlert, LoaderCircle, CheckCircle } from 'lucide-react'
+import { useScreenPairing } from '../hooks/useScreenPairing'
 
 export default function ScreenPairingPage() {
   const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<ScreenPairingFormData>({
-    mode: 'onSubmit',
-    reValidateMode: 'onChange',
-  })
-
-  const onSubmit = (data: ScreenPairingFormData) => {
-    console.log('Pairing code submitted', data.pairingCode)
-  }
+    status,
+    pairingError,
+    isPairing,
+    isDisabled,
+    errors,
+    pairingCodeField,
+    submitPairing,
+  } = useScreenPairing()
 
   return (
     <div>
@@ -34,7 +27,7 @@ export default function ScreenPairingPage() {
           spojit se systémem.
         </p>
 
-        <form onSubmit={handleSubmit(onSubmit)} noValidate>
+        <form onSubmit={(event) => void submitPairing(event)} noValidate>
           <div className="flex flex-wrap items-start gap-4">
             <div className="w-full sm:w-72">
               <input
@@ -43,21 +36,18 @@ export default function ScreenPairingPage() {
                 aria-label="Párovací kód"
                 autoComplete="off"
                 placeholder="Zadejte párovací kód"
+                maxLength={6}
+                disabled={isDisabled}
                 aria-invalid={!!errors.pairingCode}
                 aria-describedby={
                   errors.pairingCode ? 'pairing-code-error' : undefined
                 }
-                className={`w-full rounded-lg border-2 px-4 py-3 text-[#0D47A1] outline-none transition-colors ${
+                className={`w-full rounded-lg border-2 px-4 py-3 uppercase text-[#0D47A1] outline-none transition-colors disabled:bg-gray-100 ${
                   errors.pairingCode
                     ? 'border-[#90CAF9] border-b-red-500 focus:border-b-red-600'
                     : 'border-[#90CAF9] focus:border-[#2196F3]'
                 }`}
-                {...register('pairingCode', {
-                  required: 'Zapomněli jste zadat párovací kód.',
-                  validate: (value) =>
-                    value.trim().length > 0 ||
-                    'Zadejte párovací kód.',
-                })}
+                {...pairingCodeField}
               />
 
               {errors.pairingCode && (
@@ -74,12 +64,48 @@ export default function ScreenPairingPage() {
 
             <button
               type="submit"
-              className="cursor-pointer rounded-lg bg-[#2196F3] px-6 py-3 font-semibold text-white transition-colors hover:bg-[#0D47A1]"
+              disabled={isDisabled}
+              className="flex cursor-pointer items-center gap-2 rounded-lg bg-[#2196F3] px-6 py-3 font-semibold text-white transition-colors hover:bg-[#0D47A1] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Párovat
+              {isPairing && (
+                <LoaderCircle size={20} className="animate-spin" />
+              )}
+              {isPairing ? 'Párování...' : 'Párovat'}
             </button>
           </div>
         </form>
+
+        {isPairing && (
+          <div
+            role="status"
+            className="mt-6 flex items-center gap-3 rounded-lg bg-[#E3F2FD] p-4 text-[#0D47A1]"
+          >
+            <LoaderCircle size={22} className="animate-spin" />
+            {status === 'connecting'
+              ? 'Připojování k serveru...'
+              : 'Čekání na potvrzení obrazovky...'}
+          </div>
+        )}
+
+        {status === 'error' && (
+          <div
+            role="alert"
+            className="mt-6 flex items-center gap-3 rounded-lg bg-red-50 p-4 text-red-700"
+          >
+            <CircleAlert size={22} />
+            {pairingError}
+          </div>
+        )}
+
+        {status === 'success' && (
+          <div
+            role="status"
+            className="mt-6 flex items-center gap-3 rounded-lg bg-green-50 p-4 text-green-700"
+          >
+            <CheckCircle size={22} />
+            Obrazovka byla úspěšně spárována.
+          </div>
+        )}
 
         <Link
           to="/screens"

@@ -37,9 +37,9 @@ export default function ScreenSettingsDialog({
     formState: { errors },
   } = useForm<ScreenSettings>({
     defaultValues: {
-      name: screen.name,
-      dashboardId: screen.dashboardId,
-    },
+    name: screen.name ?? '',
+    boardUid: screen.boardUid,
+  },
   })
 
   useEffect(() => {
@@ -53,12 +53,11 @@ export default function ScreenSettingsDialog({
   }, [])
 
   const handleSave = async (data: ScreenSettings) => {
-    await onSave({
-      name: data.name.trim(),
-      dashboardId: data.dashboardId,
-    })
+  await onSave({
+    name: data.name.trim(),
+    boardUid: data.boardUid || null,
+  })
   }
-
   return (
     <dialog
       ref={dialogRef}
@@ -149,23 +148,20 @@ export default function ScreenSettingsDialog({
             <select
               id="screen-dashboard"
               disabled={isSaving}
-              {...register('dashboardId', {
-                setValueAs: (value) =>
-                  value === '' || value === null
-                    ? null
-                    : Number(value),
+              {...register('boardUid', {
+              setValueAs: (value) => value || null,
               })}
               className="w-full rounded-lg border border-[#90CAF9] bg-white px-4 py-3 text-[#0D47A1] outline-none focus:ring-2 focus:ring-[#90CAF9]"
             >
               <option value="">Nepřiřazena</option>
 
               {dashboards.map((dashboard) => (
-                <option
-                  key={dashboard.id}
-                  value={dashboard.id}
-                >
-                  {dashboard.name}
-                </option>
+              <option
+              key={dashboard.uid}
+              value={dashboard.uid}
+              >
+              {dashboard.name}
+              </option>
               ))}
             </select>
           </div>

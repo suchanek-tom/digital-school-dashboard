@@ -1,15 +1,15 @@
 export interface Screen {
-  id: number
-  name: string
-  dashboardId: number | null
+  uid: string
+  name: string | null
+  boardUid: string | null
 }
 
 export interface Dashboard {
-  id: number
+  uid: string
   name: string
 }
 
 export interface ScreenSettings {
   name: string
-  dashboardId: number | null
+  boardUid: string | null
 }

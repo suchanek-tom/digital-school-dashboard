@@ -1,5 +1,7 @@
 package com.dashboard.service;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,7 +25,19 @@ public class DeviceConfigurationService {
 
     @Transactional(readOnly = true)
     public DeviceConfigurationResponse get(String uid) {
-        return toResponse(findDevice(uid));
+        return DeviceConfigurationResponse.from(findDevice(uid));
+    }
+
+    @Transactional(readOnly = true)
+    public List<DeviceConfigurationResponse> getAllPairedDevices() {
+        return pairedDeviceRepository.findAll().stream()
+                .map(DeviceConfigurationResponse::from)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public DeviceConfigurationResponse getDeviceByUid(String uid) {
+        return DeviceConfigurationResponse.from(findDevice(uid));
     }
 
     @Transactional
@@ -53,16 +67,11 @@ public class DeviceConfigurationService {
 
         pairedDeviceRepository.save(device);
 
-        return toResponse(device);
+        return DeviceConfigurationResponse.from(device);
     }
 
     private PairedDevice findDevice(String uid) {
         return pairedDeviceRepository.findById(uid)
                 .orElseThrow(() -> new ResourceNotFoundException("Device not found"));
-    }
-
-    private DeviceConfigurationResponse toResponse(PairedDevice device) {
-        return new DeviceConfigurationResponse(device.getUid(), device.getName(),
-                device.getBoard() == null ? null : device.getBoard().getUid());
     }
 }

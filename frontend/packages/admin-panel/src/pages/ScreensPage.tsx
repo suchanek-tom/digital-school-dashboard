@@ -1,56 +1,24 @@
-
-import { useState } from 'react'
-import { CheckCircle, Monitor, X } from 'lucide-react'
+import { CheckCircle, Monitor, X, LoaderCircle, CircleAlert } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ScreenCard from '../components/ScreenCard'
 import ScreenSettingsDialog from '../components/ScreenSettingsDialog'
-import { mockScreens } from '../mocks/screens'
-import { mockDashboards } from '../mocks/dashboards'
-import type { Screen, ScreenSettings } from '../types/screens'
+import { useScreenSettings } from '../hooks/useScreenSettings'
 
 export default function ScreensPage() {
-  const [screens, setScreens] = useState<Screen[]>(mockScreens)
-  const [selectedScreen, setSelectedScreen] = useState<Screen | null>(null)
-  const [isSaving, setIsSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<string | null>(null)
-
-  const handleEdit = (screen: Screen) => {
-    setError(null)
-    setSuccess(null)
-    setSelectedScreen(screen)
-  }
-
-  const handleClose = () => {
-    setSelectedScreen(null)
-    setError(null)
-  }
-
-  const handleSave = async (settings: ScreenSettings) => {
-    if (!selectedScreen) return
-
-    setIsSaving(true)
-    setError(null)
-
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 600))
-
-      setScreens((previousScreens) =>
-        previousScreens.map((screen) =>
-          screen.id === selectedScreen.id
-            ? { ...screen, ...settings }
-            : screen,
-        ),
-      )
-
-      setSelectedScreen(null)
-      setSuccess('Nastavení obrazovky bylo úspěšně uloženo.')
-    } catch {
-      setError('Nastavení se nepodařilo uložit. Zkuste to znovu.')
-    } finally {
-      setIsSaving(false)
-    }
-  }
+  const {
+    screens,
+    dashboards,
+    selectedScreen,
+    isLoading,
+    isSaving,
+    loadError,
+    error,
+    success,
+    handleEdit,
+    handleClose,
+    handleSave,
+    clearSuccess,
+  } = useScreenSettings()
 
   return (
     <div>
@@ -78,7 +46,7 @@ export default function ScreensPage() {
 
           <button
             type="button"
-            onClick={() => setSuccess(null)}
+            onClick={clearSuccess}
             aria-label="Zavřít oznámení"
             className="rounded-md p-1 hover:bg-green-100"
           >
@@ -87,7 +55,23 @@ export default function ScreensPage() {
         </div>
       )}
 
-      {screens.length === 0 ? (
+      {isLoading ? (
+        <div
+          role="status"
+          className="flex flex-col items-center justify-center gap-4 px-6 py-32 text-[#0D47A1]"
+        >
+          <LoaderCircle size={48} className="animate-spin" />
+          <p>Načítání obrazovek...</p>
+        </div>
+      ) : loadError ? (
+        <div
+          role="alert"
+          className="m-6 flex items-center gap-3 rounded-lg bg-red-50 p-4 text-red-700"
+        >
+          <CircleAlert size={22} />
+          {loadError}
+        </div>
+      ) : screens.length === 0 ? (
         <div className="flex flex-col items-center justify-center px-6 py-32 text-center text-[#0D47A1]">
           <Monitor size={110} strokeWidth={1.5} />
 
@@ -103,11 +87,11 @@ export default function ScreensPage() {
         <div className="grid grid-cols-1 gap-6 p-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {screens.map((screen) => (
             <ScreenCard
-              key={screen.id}
+              key={screen.uid}
               screen={screen}
               dashboardName={
-                mockDashboards.find(
-                  (dashboard) => dashboard.id === screen.dashboardId,
+                dashboards.find(
+                  (dashboard) => dashboard.uid === screen.boardUid,
                 )?.name ?? null
               }
               onEdit={handleEdit}
@@ -118,9 +102,9 @@ export default function ScreensPage() {
 
       {selectedScreen && (
         <ScreenSettingsDialog
-          key={selectedScreen.id}
+          key={selectedScreen.uid}
           screen={selectedScreen}
-          dashboards={mockDashboards}
+          dashboards={dashboards}
           isSaving={isSaving}
           error={error}
           onSave={handleSave}
