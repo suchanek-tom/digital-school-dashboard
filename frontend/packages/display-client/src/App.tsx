@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import DisplayPage from './pages/DisplayPage'
 import PairingPage from './pages/PairingPage'
 import RootRedirect from './pages/RootRedirect'
+import NotFoundPage from './pages/NotFoundPage'
 import { loadDeviceToken } from './pairing/tokenStorage'
 
 function PairingRoute() {
@@ -14,7 +15,7 @@ export function AppRoutes() {
       <Route path="/" element={<RootRedirect />} />
       <Route path="/pairing" element={<PairingRoute />} />
       <Route path="/display" element={<DisplayPage />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
 }
