@@ -44,4 +44,16 @@ describe('směrování display clientu', () => {
     renderAt('/display')
     expect(screen.getByRole('heading', { name: 'Párování obrazovky' })).toBeInTheDocument()
   })
+
+  it('shows the not found page for an unknown route', () => {
+    renderAt('/unknown-route')
+
+    expect(
+      screen.getByRole('heading', { name: 'Stránka nebyla nalezena' }),
+    ).toBeInTheDocument()
+
+    expect(
+      screen.getByRole('link', { name: 'Zpět na obrazovku' }),
+    ).toHaveAttribute('href', '/display')
+  })
 })

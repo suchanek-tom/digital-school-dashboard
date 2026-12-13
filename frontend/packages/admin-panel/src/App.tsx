@@ -4,6 +4,7 @@ import LoginPage from './pages/LoginPage'
 import AdminLayout from './components/AdminLayout'
 import ScreensPage from './pages/ScreensPage'
 import ScreenPairingPage from './pages/ScreenPairingPage'
+import NotFoundPage from './pages/NotFoundPage'
 
 function App() {
   return (
@@ -13,6 +14,7 @@ function App() {
 
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<Navigate to="/screens" replace />} />
+          <Route path="/admin" element={<Navigate to="/screens" replace />} />
 
           <Route element={<AdminLayout />}>
             <Route path="/screens" element={<ScreensPage />} />
@@ -20,7 +22,7 @@ function App() {
           </Route>
         </Route>
 
-        <Route path="*" element={<h1>404 Not Found</h1>} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
   )
